@@ -90,6 +90,7 @@ You can see the full list of the Terraform module's variables below:
 | `compute_asset_name`                 | Name of the package asset in the GitHub release                                                                                                                                                | Optional | `"fingerprint-fastly-compute-proxy-integration.tar.gz"` |
 | `asset_version`                      | `"latest"` for the newest v0.4.x release of the Compute package, or a v0.4.x release tag to pin                                                                                                | Optional | `"v0.4.2"`                                              |
 | `custom_package`                     | Your own Compute package. When set, the module doesn't download the official package                                                                                                           | Optional | `{ filename = "custom.tar.gz" }`                        |
+| `github_token`                       | Optional GitHub token for listing the package releases, so plans don't hit the limit of 60 requests per hour per IP. Needs no scopes                                                           | Optional | `"ghp_..."`                                             |
 | `region`                             | Region for the Fingerprint API. One of: `us`, `eu`, `ap`. When set, a single `fingerprint` backend is created. When null, legacy regional backends are used (deprecated)                       | Optional | `"eu"`                                                  |
 | `fpjs_backend_url`                   | Domain for Ingress endpoint & browser cache endpoint                                                                                                                                           | Optional | `"api.fpjs.io"`                                         |
 | `manage_fastly_config_store_entries` | Manage Fastly Config Store entries via terraform, see [Fastly documentation](https://registry.terraform.io/providers/fastly/fastly/latest/docs/resources/configstore_entries#manage_entries-1) | Optional | `false`                                                 |
@@ -165,7 +166,7 @@ To keep your integration up to date, run `terraform apply` regularly:
 * The integration is still on 0.x, where a new minor version can have breaking changes. So the module never moves to a new minor version line, for example v0.5.x. That needs a new major version of this module.
 * Keep the module pinned to one major version, for example `version = "~> 2.0"`, so you move to a new major version only when you change the pin.
 * To stay on one release, set `asset_version` to its tag, for example `"v0.4.2"`.
-* The module downloads the package with `curl` into its own `downloads` folder only when the release changes. `terraform apply` needs `curl` on that machine.
+* The module downloads the package with `curl` into its own `downloads` folder only when the release changes. `terraform apply` needs a POSIX shell and `curl` on that machine (on Windows, use WSL).
 
 ### Upgrading from v1 to v2
 
@@ -180,8 +181,8 @@ v2 no longer configures the `fastly` provider itself. This lets you use the modu
 
 The plan:
 
-* Destroys `module.compute_asset[0].null_resource.download_asset`, which only ran the v1 download script. It doesn't exist in Fastly.
-* Creates `module.compute_asset[0].terraform_data.download`, which downloads the package.
+* Destroys `module.fingerprint_fastly_compute_integration.module.compute_asset[0].null_resource.download_asset`, which only ran the v1 download script. It doesn't exist in Fastly.
+* Creates `module.fingerprint_fastly_compute_integration.module.compute_asset[0].terraform_data.download`, which downloads the package.
 * Updates the Fastly service: it uploads the newest v0.4.x package and activates a new service version. v1 showed this package change on every plan. After the upgrade, the plan has no changes.
 
 You can delete the `assets` folder that v1 created in your project.

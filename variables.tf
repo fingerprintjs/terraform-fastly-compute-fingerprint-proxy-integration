@@ -107,6 +107,13 @@ variable "compute_asset_name" {
   }
 }
 
+variable "github_token" {
+  type        = string
+  default     = null
+  sensitive   = true
+  description = "Optional GitHub token for listing the Compute package releases. Without it, GitHub allows 60 requests per hour per IP. Any token works, it needs no scopes. Terraform keeps it in the state, like other sensitive values"
+}
+
 variable "custom_package" {
   type = object({
     filename = string

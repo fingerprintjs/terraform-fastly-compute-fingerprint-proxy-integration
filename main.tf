@@ -32,6 +32,7 @@ module "compute_asset" {
   repository_name              = var.asset_repository_name
   repository_organization_name = var.asset_repository_organization_name
   service_id                   = var.service_id
+  github_token                 = var.github_token
 }
 
 # Hash of the files in a custom package, so the service is updated when the file content changes.
