@@ -111,7 +111,7 @@ variable "github_token" {
   type        = string
   default     = null
   sensitive   = true
-  description = "Optional GitHub token for listing the Compute package releases. Without it, GitHub allows 60 requests per hour per IP. Any token works, it needs no scopes. Terraform keeps it in the state, like other sensitive values"
+  description = "Optional GitHub token for listing the Compute package releases, to avoid the limit of 60 requests per hour per IP. Needs no scopes"
 }
 
 variable "custom_package" {
@@ -119,7 +119,7 @@ variable "custom_package" {
     filename = string
   })
   default     = null
-  description = "Your own Compute package, for example { filename = \"custom.tar.gz\" }. When set, the module doesn't download the official package. An object, so the module knows at plan time whether to download even when filename is only known after apply."
+  description = "Your own Compute package, for example { filename = \"custom.tar.gz\" }. When set, the official package isn't downloaded"
 }
 
 variable "service_id" {

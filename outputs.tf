@@ -34,7 +34,7 @@ output "config_store_id" {
 }
 
 output "integration_domain" {
-  description = "Domain of the integration. Read from the service, so resources that use it wait for the service, for example a TLS subscription"
+  description = "Domain of the integration, read from the service"
   value       = one(fastly_service_compute.fingerprint_integration.domain).name
 }
 

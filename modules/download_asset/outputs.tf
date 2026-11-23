@@ -1,5 +1,5 @@
 output "filename" {
-  description = "Path to the downloaded package, relative to the root module. The file exists after apply"
+  description = "Path to the downloaded package, relative to the root module"
   value       = terraform_data.download.output
 }
 

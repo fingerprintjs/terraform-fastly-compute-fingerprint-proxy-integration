@@ -35,8 +35,7 @@ module "compute_asset" {
   github_token                 = var.github_token
 }
 
-# Hash of the files in a custom package, so the service is updated when the file content changes.
-# Downloaded packages don't need it: their file name changes with each release.
+# A changed custom package updates the service. Downloaded packages change file name instead.
 data "fastly_package_hash" "custom" {
   count    = var.custom_package == null ? 0 : 1
   filename = var.custom_package.filename

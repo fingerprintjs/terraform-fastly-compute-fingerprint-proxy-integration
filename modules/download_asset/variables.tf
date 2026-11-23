@@ -21,12 +21,12 @@ variable "compute_asset_name" {
 
 variable "service_id" {
   type        = string
-  description = "ID of the Fastly Compute service the package is for. A new service_id downloads the package again, so the new service gets it even when the file is missing on this machine"
+  description = "ID of the Fastly Compute service. A new ID downloads the package again"
 }
 
 variable "github_token" {
   type        = string
   default     = null
   sensitive   = true
-  description = "Optional GitHub token for listing the release tags. Without it, GitHub allows 60 requests per hour per IP"
+  description = "Optional GitHub token for listing the release tags"
 }
