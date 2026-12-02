@@ -14,8 +14,8 @@ locals {
   supported_release_line = "0.4"
   repository             = "${var.repository_organization_name}/${var.repository_name}"
   tag_prefix             = "v${local.supported_release_line}."
-  # Stable v0.4.x tags only, so pre-releases are skipped
-  tag_pattern = "^${replace(local.tag_prefix, ".", "\\.")}(\\d+(?:\\.\\d+)?)$"
+  # Stable v0.4.x tags only, so pre-releases and leading zeros are skipped
+  tag_pattern = "^${replace(local.tag_prefix, ".", "\\.")}((?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*))?)$"
 
   stable_tags = var.asset_version == "latest" ? [
     for ref in jsondecode(data.http.tags[0].response_body) : trimprefix(ref.ref, "refs/tags/")
