@@ -9,8 +9,9 @@ terraform {
 }
 
 locals {
-  config_store_name    = "${var.config_store_prefix}${var.service_id}"
-  secret_store_name    = "${var.secret_store_prefix}${var.service_id}"
+  use_custom_package = var.custom_package != null
+  config_store_name  = "${var.config_store_prefix}${var.service_id}"
+  secret_store_name  = "${var.secret_store_prefix}${var.service_id}"
   fingerprint_backend_address = var.region == null ? null : {
     us = var.fpjs_backend_url
     eu = "eu.${var.fpjs_backend_url}"
@@ -22,10 +23,12 @@ locals {
       GET_RESULT_PATH            = var.get_result_path
     } : key => value if value != null
   }
+  # Read from the service, so outputs built from it wait for the service
+  service_domain = one(fastly_service_compute.fingerprint_integration.domain).name
 }
 
 module "compute_asset" {
-  count                        = var.custom_package == null ? 1 : 0
+  count                        = local.use_custom_package ? 0 : 1
   source                       = "./modules/download_asset"
   asset_version                = var.asset_version
   compute_asset_name           = var.compute_asset_name
@@ -37,7 +40,7 @@ module "compute_asset" {
 
 # A changed custom package updates the service. Downloaded packages change file name instead.
 data "fastly_package_hash" "custom" {
-  count    = var.custom_package == null ? 0 : 1
+  count    = local.use_custom_package ? 1 : 0
   filename = var.custom_package.filename
 }
 
@@ -65,8 +68,8 @@ resource "fastly_service_compute" "fingerprint_integration" {
   }
 
   package {
-    filename         = var.custom_package == null ? module.compute_asset[0].filename : var.custom_package.filename
-    source_code_hash = var.custom_package == null ? null : data.fastly_package_hash.custom[0].hash
+    filename         = local.use_custom_package ? var.custom_package.filename : module.compute_asset[0].filename
+    source_code_hash = local.use_custom_package ? data.fastly_package_hash.custom[0].hash : null
   }
 
   dynamic "backend" {

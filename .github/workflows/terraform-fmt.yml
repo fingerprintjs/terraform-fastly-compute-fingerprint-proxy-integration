@@ -1,0 +1,22 @@
+name: Terraform fmt
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches:
+      - main
+      - rc
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout source code
+
+      - uses: hashicorp/setup-terraform@v3
+        name: Setup Terraform
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive -diff
