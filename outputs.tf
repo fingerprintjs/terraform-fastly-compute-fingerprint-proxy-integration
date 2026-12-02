@@ -15,7 +15,7 @@ output "active_version" {
 
 output "package_version" {
   description = "Release tag of the downloaded Compute package, for example v0.4.2. Null when custom_package is set"
-  value       = var.custom_package == null ? module.compute_asset[0].version : null
+  value       = local.use_custom_package ? null : module.compute_asset[0].version
 }
 
 output "secret_store_id" {

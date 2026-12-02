@@ -11,13 +11,14 @@ terraform {
 }
 
 locals {
+  use_latest             = var.asset_version == "latest"
   supported_release_line = "0.4"
   repository             = "${var.repository_organization_name}/${var.repository_name}"
   tag_prefix             = "v${local.supported_release_line}."
   # Stable v0.4.x tags only, so pre-releases and leading zeros are skipped
   tag_pattern = "^${replace(local.tag_prefix, ".", "\\.")}((?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*))?)$"
 
-  stable_tags = var.asset_version == "latest" ? [
+  stable_tags = local.use_latest ? [
     for ref in jsondecode(data.http.tags[0].response_body) : trimprefix(ref.ref, "refs/tags/")
     if can(regex(local.tag_pattern, trimprefix(ref.ref, "refs/tags/")))
   ] : []
@@ -29,8 +30,8 @@ locals {
   sorted_tags = [for key in reverse(sort(keys(local.tags_by_sort_key))) : local.tags_by_sort_key[key]]
 
   # Up to 3 newest tags to try. A fixed count keeps it known at plan time when depends_on defers the tag lookup
-  candidate_count = var.asset_version == "latest" ? 3 : 1
-  candidate_tags = var.asset_version == "latest" ? [
+  candidate_count = local.use_latest ? 3 : 1
+  candidate_tags = local.use_latest ? [
     for i in range(local.candidate_count) : try(local.sorted_tags[min(i, length(local.sorted_tags) - 1)], "none")
   ] : [var.asset_version]
   candidate_urls = [for tag in local.candidate_tags : "https://github.com/${local.repository}/releases/download/${tag}/${var.compute_asset_name}"]
@@ -42,7 +43,7 @@ locals {
 }
 
 data "http" "tags" {
-  count = var.asset_version == "latest" ? 1 : 0
+  count = local.use_latest ? 1 : 0
   url   = "https://api.github.com/repos/${local.repository}/git/matching-refs/tags/${local.tag_prefix}"
   request_headers = merge(
     { Accept = "application/vnd.github+json" },
@@ -65,7 +66,7 @@ data "http" "asset_check" {
 
   lifecycle {
     precondition {
-      condition     = var.asset_version == "latest" || can(regex(local.tag_pattern, var.asset_version))
+      condition     = local.use_latest || can(regex(local.tag_pattern, var.asset_version))
       error_message = "asset_version must be \"latest\" or a ${local.tag_prefix}x release tag, got \"${var.asset_version}\"."
     }
     # 404: asset not uploaded yet, try the next tag
@@ -101,7 +102,7 @@ resource "terraform_data" "download" {
 
   lifecycle {
     precondition {
-      condition     = var.asset_version != "latest" || length(local.sorted_tags) > 0
+      condition     = !local.use_latest || length(local.sorted_tags) > 0
       error_message = "${local.repository} has no stable ${local.tag_prefix}x release."
     }
     precondition {
