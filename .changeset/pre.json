@@ -4,5 +4,12 @@
   "initialVersions": {
     "@fingerprint/terraform-fastly-compute-proxy": "1.1.0"
   },
-  "changesets": []
+  "changesets": [
+    "caller-provider",
+    "force-destroy-variable",
+    "github-token",
+    "http-asset-download",
+    "outputs",
+    "remove-kv-store-variables"
+  ]
 }
