@@ -35,10 +35,10 @@ output "config_store_id" {
 
 output "integration_domain" {
   description = "Domain of the integration, read from the service"
-  value       = one(fastly_service_compute.fingerprint_integration.domain).name
+  value       = local.service_domain
 }
 
 output "integration_url" {
   description = "Integration URL for the JavaScript agent `endpoints` option"
-  value       = "https://${var.integration_domain}/"
+  value       = "https://${local.service_domain}/"
 }
