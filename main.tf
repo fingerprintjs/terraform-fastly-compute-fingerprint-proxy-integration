@@ -9,8 +9,8 @@ terraform {
 }
 
 locals {
-  config_store_name    = "${var.config_store_prefix}${var.service_id}"
-  secret_store_name    = "${var.secret_store_prefix}${var.service_id}"
+  config_store_name = "${var.config_store_prefix}${var.service_id}"
+  secret_store_name = "${var.secret_store_prefix}${var.service_id}"
   fingerprint_backend_address = var.region == null ? null : {
     us = var.fpjs_backend_url
     eu = "eu.${var.fpjs_backend_url}"
