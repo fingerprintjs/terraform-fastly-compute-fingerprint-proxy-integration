@@ -1,3 +1,17 @@
+## 2.0.0-rc.0
+
+### Major Changes
+
+- The module no longer configures the `fastly` provider, so it can be used with `count`, `for_each` and `depends_on`. Configure `provider "fastly"` in your own configuration and remove `fastly_api_token` from the module block. ([0663e1b](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/0663e1bbc2a237e64a38dedfa1544a5e0f40c823))
+- The module now picks the Compute package release at plan time and downloads it again when a new release is out, so `terraform apply` keeps the integration up to date. It only uses v0.4.x releases of the package, so a future v0.5 package with breaking changes is never applied by this major version. `asset_version` accepts `"latest"` or a v0.4.x tag. Replace `download_asset = false` with the new `custom_package` variable. The `terraform apply -target` step and the `integrations/github` provider are no longer needed. ([ce0ea07](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/ce0ea07254841d84e365669546a1a8beaa54214d))
+- Remove the `kv_store_enabled` and `kv_store_prefix` variables. They had no effect since v1.1.0. Remove them from the module block if you set them. ([88f1c7f](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/88f1c7f76ff48b1488dff585a6ed20d229d77b5c))
+
+### Minor Changes
+
+- Add the `force_destroy` variable. It defaults to `true`, the value the module used before. Set it to `false` to protect the Fastly service from being deleted. ([d6b5744](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/d6b57444257f16f739d31183a5e080623f6e44c9))
+- Add the optional `github_token` variable. The module sends it when it lists the Compute package releases, so plans don't hit GitHub's limit of 60 unauthenticated requests per hour per IP. ([c655d0f](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/c655d0ff14cdc29f3788807b497172b7ee264b8f))
+- Add module outputs: `service_id`, `service_name`, `active_version`, `package_version`, `secret_store_id`, `secret_store_name`, `config_store_id`, `integration_domain` and `integration_url`. Add an example that deploys several integrations with `for_each`. ([8f8e79f](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/8f8e79fcd42291e2cd83e1167aeeba29af342f66))
+
 ## 1.1.0
 
 ### Minor Changes
