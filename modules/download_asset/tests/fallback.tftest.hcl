@@ -173,3 +173,13 @@ run "no_authorization_header_without_token" {
     error_message = "Authorization header should not be set"
   }
 }
+
+run "rate_limit_error_names_github_token" {
+  # A test can't check the message text, only that the postcondition fails on a 403
+  command = plan
+  override_data {
+    target = data.http.tags[0]
+    values = { status_code = 403, response_body = "{}" }
+  }
+  expect_failures = [data.http.tags[0]]
+}

@@ -35,3 +35,49 @@ run "config_store_can_be_deleted_with_its_entries" {
     error_message = "the config store must be deletable while it still has entries"
   }
 }
+
+run "empty_service_id_is_rejected" {
+  command = plan
+  variables {
+    service_id = ""
+  }
+  expect_failures = [var.service_id]
+}
+
+run "domain_with_scheme_is_rejected" {
+  command = plan
+  variables {
+    integration_domain = "https://metrics.example.com"
+  }
+  expect_failures = [var.integration_domain]
+}
+
+run "wildcard_domain_is_accepted" {
+  command = plan
+  variables {
+    integration_domain = "*.example.com"
+  }
+}
+
+run "backend_url_with_scheme_is_rejected" {
+  command = plan
+  variables {
+    fpjs_backend_url = "https://api.fpjs.io"
+  }
+  expect_failures = [var.fpjs_backend_url]
+}
+
+run "backend_url_wildcard_is_rejected" {
+  command = plan
+  variables {
+    fpjs_backend_url = "*.fpjs.io"
+  }
+  expect_failures = [var.fpjs_backend_url]
+}
+
+run "integration_name_accepts_underscores" {
+  command = plan
+  variables {
+    integration_name = "fp_proxy-1"
+  }
+}

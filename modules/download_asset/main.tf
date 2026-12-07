@@ -18,6 +18,13 @@ locals {
   # Stable v0.4.x tags only, so pre-releases and leading zeros are skipped
   tag_pattern = "^${replace(local.tag_prefix, ".", "\\.")}((?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*))?)$"
 
+  rate_limit_hint = " This is usually GitHub's limit of 60 requests per hour per IP address. Set the github_token variable to a GitHub token, or pin asset_version to a release tag."
+  tags_error_hint_by_status_code = {
+    "401" = " Check the github_token variable: GitHub didn't accept the token."
+    "403" = local.rate_limit_hint
+    "429" = local.rate_limit_hint
+  }
+
   stable_tags = local.use_latest ? [
     for ref in jsondecode(data.http.tags[0].response_body) : trimprefix(ref.ref, "refs/tags/")
     if can(regex(local.tag_pattern, trimprefix(ref.ref, "refs/tags/")))
@@ -53,7 +60,7 @@ data "http" "tags" {
   lifecycle {
     postcondition {
       condition     = self.status_code == 200
-      error_message = "Could not list the ${local.tag_prefix}x tags of ${local.repository}. GitHub returned HTTP ${self.status_code}."
+      error_message = "Could not list the ${local.tag_prefix}x tags of ${local.repository}. GitHub returned HTTP ${self.status_code}.${lookup(local.tags_error_hint_by_status_code, self.status_code, "")}"
     }
   }
 }

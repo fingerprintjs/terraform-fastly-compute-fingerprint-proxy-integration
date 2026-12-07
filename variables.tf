@@ -1,6 +1,11 @@
 variable "integration_domain" {
-  type     = string
-  nullable = false
+  type        = string
+  nullable    = false
+  description = "Domain used for your proxy integration, for example metrics.yourwebsite.com"
+  validation {
+    condition     = can(regex("^(?i)(\\*\\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.integration_domain))
+    error_message = "integration_domain must be a domain name without a scheme or path, for example \"metrics.yourwebsite.com\"."
+  }
 }
 
 variable "integration_name" {
@@ -9,7 +14,7 @@ variable "integration_name" {
   nullable = false
   validation {
     condition     = can(regex("^([a-zA-Z0-9\\_\\-])+$", var.integration_name))
-    error_message = "value should only consist of alphanumeric values and dashes"
+    error_message = "integration_name should only consist of alphanumeric values, dashes and underscores"
   }
 }
 
@@ -123,12 +128,24 @@ variable "custom_package" {
 }
 
 variable "service_id" {
-  type = string
+  type        = string
+  nullable    = false
+  description = "ID of the empty Fastly Compute service you created for the integration"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9]+$", var.service_id))
+    error_message = "service_id must be the ID of your Fastly Compute service, for example \"SU1Z0isxPaozGVKXdv0eY\"."
+  }
 }
 
 variable "fpjs_backend_url" {
-  type    = string
-  default = "api.fpjs.io"
+  type        = string
+  default     = "api.fpjs.io"
+  nullable    = false
+  description = "Domain of the Fingerprint API, without a scheme"
+  validation {
+    condition     = can(regex("^(?i)([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.fpjs_backend_url))
+    error_message = "fpjs_backend_url must be a domain name without a scheme or path, for example \"api.fpjs.io\"."
+  }
 }
 
 variable "region" {
