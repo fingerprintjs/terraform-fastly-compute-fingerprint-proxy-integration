@@ -23,8 +23,8 @@ locals {
       GET_RESULT_PATH            = var.get_result_path
     } : key => value if value != null
   }
-  # Read from the service, so outputs built from it wait for the service
-  service_domain = one(fastly_service_compute.fingerprint_integration.domain).name
+  # Read from the service, so outputs wait for it. An imported empty service has no domain yet
+  service_domain = coalesce(one(fastly_service_compute.fingerprint_integration.domain[*].name), var.integration_domain)
 }
 
 module "compute_asset" {
