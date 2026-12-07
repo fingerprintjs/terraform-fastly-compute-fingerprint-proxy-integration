@@ -47,6 +47,14 @@ data "fastly_package_hash" "custom" {
 resource "fastly_configstore" "integration_config_store" {
   count = length(local.config_store_entries) > 0 ? 1 : 0
   name  = local.config_store_name
+  # With manage_fastly_config_store_entries = false the entries stay in Fastly, so delete them with the store
+  force_destroy = true
+
+  # Fastly can't delete a store the active version links: unlink it first, delete it after.
+  # Removed instances take this from state, which the force_destroy update writes for existing stores
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "fastly_configstore_entries" "integration_config_store_entries" {
@@ -54,6 +62,10 @@ resource "fastly_configstore_entries" "integration_config_store_entries" {
   store_id       = fastly_configstore.integration_config_store[0].id
   manage_entries = var.manage_fastly_config_store_entries
   entries        = local.config_store_entries
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "fastly_secretstore" "integration_secret_store" {
