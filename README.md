@@ -189,20 +189,33 @@ v2 no longer configures the `fastly` provider itself. This lets you use the modu
 3. Remove `kv_store_enabled` and `kv_store_prefix` from the module block if you set them. They had no effect since v1.1.0. If you're still on v1.0.x with `kv_store_enabled = true`, see [Upgrading from v1.0.x with the KV store](#upgrading-from-v10x-with-the-kv-store) first.
 4. Remove `download_asset` from the module block if you set it, with any value. If it was `false`, pass your package with `custom_package = { filename = "PATH_TO_YOUR_PACKAGE" }` instead.
 5. If you set `asset_version`, use `"latest"` or a v0.4.x release tag. Other values are rejected.
-6. Run `terraform init -upgrade`, then `terraform plan`.
+6. If you haven't set `region` yet, set it to the region of your Fingerprint workspace: `us`, `eu`, or `ap`. Without it, the integration keeps the deprecated regional backends and sends JavaScript agent requests without a `region` parameter to the US API, where requests for EU and AP workspaces get rejected.
+7. Run `terraform init -upgrade`, then `terraform plan`.
 
 The plan:
 
 * Destroys `module.fingerprint_fastly_compute_integration.module.compute_asset[0].null_resource.download_asset`, which only ran the v1 download script. It doesn't exist in Fastly.
 * Creates `module.fingerprint_fastly_compute_integration.module.compute_asset[0].terraform_data.download`, which downloads the package.
 * Updates the Fastly service: it uploads the newest v0.4.x package and activates a new service version. v1 showed this package change on every plan. After the upgrade, the plan has no changes.
+* If you added `region`: adds a `fingerprint` backend for your region and removes the three regional backends.
 * If you set `agent_script_download_path` or `get_result_path`: updates the Config Store in place (`force_destroy` becomes `true`). This lets a later apply delete the store when you remove both paths. Apply the upgrade before you remove them.
 
 If `download_asset` was `true` (the default), you can delete the `assets` folder that v1 created in your project. If it was `false`, keep the package that `custom_package` points to.
 
 ### Upgrading from v1.0.x with the KV store
 
-v1.1.0 removed the KV store. With `kv_store_enabled = true`, a plain `terraform apply` after you set `version = "~> 1.1"` fails: Terraform deletes the KV store before it unlinks it from the service, and Fastly answers `409 store still linked to active services`. Nothing changes in Fastly. Update the service first, then apply the rest:
+v1.1.0 removed the KV store, the CDN backend, and the `fpjs_cdn_url` and `kv_store_save_plugin_enabled` variables. Remove those variables from the module block when you set `version = "~> 1.1"`.
+
+Update the Compute package first, while you're still on v1.0.x. v1.0.x downloads the package only once, so your service can still run a package older than v0.4.0. Those packages download the JavaScript agent v3 through the CDN backend, so the agent download fails after v1.1.0 removes it. If the module downloads the package (the default), run:
+
+```shell
+terraform apply \
+  -replace='module.fingerprint_fastly_compute_integration.module.compute_asset[0].null_resource.download_asset'
+```
+
+If you set `download_asset = false`, replace the package in the `assets` folder with a v0.4.x release and run `terraform apply`.
+
+With `kv_store_enabled = true`, a plain `terraform apply` after you set `version = "~> 1.1"` fails: Terraform deletes the KV store before it unlinks it from the service, and Fastly answers `409 store still linked to active services`. Nothing changes in Fastly. Update the service first, then apply the rest:
 
 ```shell
 terraform apply \
@@ -216,7 +229,9 @@ The two Config Store targets are needed because v1.1.0 moves them to new address
 
 ## Removing the integration
 
-Run `terraform destroy` to delete the Fastly service, its Secret Store with `PROXY_SECRET`, and its Config Store. With `force_destroy = false`, Fastly refuses to delete the active service (`Cannot delete service with active version`), and nothing is deleted.
+Delete the module block and run `terraform apply`. Terraform deletes the Fastly service, its Secret Store with `PROXY_SECRET`, and its Config Store. Keep the `fastly` provider block until the apply is done. If the configuration contains only this integration, `terraform destroy` does the same. Don't run it on a larger configuration: it deletes every resource in it.
+
+With `force_destroy = false`, Fastly refuses to delete the active service (`Cannot delete service with active version`), and nothing is deleted.
 
 ## More resources
 
