@@ -206,12 +206,16 @@ If `download_asset` was `true` (the default), you can delete the `assets` folder
 
 v1.1.0 removed the KV store, the CDN backend, and the `fpjs_cdn_url` and `kv_store_save_plugin_enabled` variables. Remove those variables from the module block when you set `version = "~> 1.1"`.
 
-Update the Compute package first, while you're still on v1.0.x. v1.0.x downloads the package only once, so your service can still run a package older than v0.4.0. Those packages download the JavaScript agent v3 through the CDN backend, so the agent download fails after v1.1.0 removes it. If the module downloads the package (the default), run:
+Update the Compute package first, while you're still on v1.0.x. v1.0.x downloads the package only once, so your service can still run a package older than v0.4.0. Those packages download the JavaScript agent v3 through the CDN backend, so the agent download fails after v1.1.0 removes it. If the module downloads the package (the default), download the newest package first, then deploy it with a second apply:
 
 ```shell
 terraform apply \
+  -target='module.fingerprint_fastly_compute_integration.module.compute_asset[0].null_resource.download_asset' \
   -replace='module.fingerprint_fastly_compute_integration.module.compute_asset[0].null_resource.download_asset'
+terraform apply
 ```
+
+Run them separately: v1.0.x reads the package hash during the plan, and the service doesn't wait for the download, so one apply can deploy the old package.
 
 If you set `download_asset = false`, replace the package in the `assets` folder with a v0.4.x release and run `terraform apply`.
 
