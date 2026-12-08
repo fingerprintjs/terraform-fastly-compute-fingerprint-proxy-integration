@@ -1,0 +1,33 @@
+name: Terraform test
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        directory: [".", "modules/download_asset"]
+
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout source code
+
+      - uses: hashicorp/setup-terraform@v3
+        name: Setup Terraform
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Initialize
+        working-directory: ${{ matrix.directory }}
+        run: terraform init -backend=false
+
+      - name: Run tests
+        working-directory: ${{ matrix.directory }}
+        run: terraform test
