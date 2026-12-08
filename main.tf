@@ -51,7 +51,6 @@ resource "fastly_configstore" "integration_config_store" {
   force_destroy = true
 
   # Fastly can't delete a store the active version links: unlink it first, delete it after.
-  # Removed instances take this from state, which the force_destroy update writes for existing stores
   lifecycle {
     create_before_destroy = true
   }

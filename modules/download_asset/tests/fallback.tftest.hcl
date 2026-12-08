@@ -174,8 +174,7 @@ run "no_authorization_header_without_token" {
   }
 }
 
-run "rate_limit_error_names_github_token" {
-  # A test can't check the message text, only that the postcondition fails on a 403
+run "fails_when_tags_lookup_is_rejected" {
   command = plan
   override_data {
     target = data.http.tags[0]

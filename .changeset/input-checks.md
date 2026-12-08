@@ -2,4 +2,9 @@
 "@fingerprint/terraform-fastly-compute-proxy": patch
 ---
 
-Check `service_id`, `integration_domain` and `fpjs_backend_url` at plan time. An empty `service_id` no longer plans to replace the Secret Store and Config Store, and a domain with `https://` fails before Fastly rejects it. Fix the `integration_name` error message, which didn't mention underscores. Say what to do when GitHub rate-limits the release lookup. The minimal example now requires Terraform 1.6, which its `import` block needs.
+Check inputs at plan time and make the error messages clearer:
+
+- An empty or malformed `service_id` fails the plan. Before, an empty one planned to replace the Secret Store and Config Store.
+- A value with a scheme or path, like `https://metrics.yourwebsite.com`, in `integration_domain` or `fpjs_backend_url` fails before Fastly rejects it.
+- The `integration_name` error message mentions underscores.
+- When GitHub rate-limits the release lookup, the error says to set `github_token`.
