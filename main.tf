@@ -9,8 +9,9 @@ terraform {
 }
 
 locals {
-  config_store_name    = "${var.config_store_prefix}${var.service_id}"
-  secret_store_name    = "${var.secret_store_prefix}${var.service_id}"
+  use_custom_package = var.custom_package != null
+  config_store_name  = "${var.config_store_prefix}${var.service_id}"
+  secret_store_name  = "${var.secret_store_prefix}${var.service_id}"
   fingerprint_backend_address = var.region == null ? null : {
     us = var.fpjs_backend_url
     eu = "eu.${var.fpjs_backend_url}"
@@ -22,10 +23,12 @@ locals {
       GET_RESULT_PATH            = var.get_result_path
     } : key => value if value != null
   }
+  # Read from the service, so outputs wait for it. An imported empty service has no domain yet
+  service_domain = coalesce(one(fastly_service_compute.fingerprint_integration.domain[*].name), var.integration_domain)
 }
 
 module "compute_asset" {
-  count                        = var.custom_package == null ? 1 : 0
+  count                        = local.use_custom_package ? 0 : 1
   source                       = "./modules/download_asset"
   asset_version                = var.asset_version
   compute_asset_name           = var.compute_asset_name
@@ -37,13 +40,20 @@ module "compute_asset" {
 
 # A changed custom package updates the service. Downloaded packages change file name instead.
 data "fastly_package_hash" "custom" {
-  count    = var.custom_package == null ? 0 : 1
+  count    = local.use_custom_package ? 1 : 0
   filename = var.custom_package.filename
 }
 
 resource "fastly_configstore" "integration_config_store" {
   count = length(local.config_store_entries) > 0 ? 1 : 0
   name  = local.config_store_name
+  # With manage_fastly_config_store_entries = false the entries stay in Fastly, so delete them with the store
+  force_destroy = true
+
+  # Fastly can't delete a store the active version links: unlink it first, delete it after.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "fastly_configstore_entries" "integration_config_store_entries" {
@@ -51,6 +61,10 @@ resource "fastly_configstore_entries" "integration_config_store_entries" {
   store_id       = fastly_configstore.integration_config_store[0].id
   manage_entries = var.manage_fastly_config_store_entries
   entries        = local.config_store_entries
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "fastly_secretstore" "integration_secret_store" {
@@ -65,8 +79,8 @@ resource "fastly_service_compute" "fingerprint_integration" {
   }
 
   package {
-    filename         = var.custom_package == null ? module.compute_asset[0].filename : var.custom_package.filename
-    source_code_hash = var.custom_package == null ? null : data.fastly_package_hash.custom[0].hash
+    filename         = local.use_custom_package ? var.custom_package.filename : module.compute_asset[0].filename
+    source_code_hash = local.use_custom_package ? data.fastly_package_hash.custom[0].hash : null
   }
 
   dynamic "backend" {

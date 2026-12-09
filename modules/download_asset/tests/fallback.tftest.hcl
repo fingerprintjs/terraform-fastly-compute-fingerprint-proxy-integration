@@ -120,6 +120,29 @@ run "fails_without_stable_tags" {
   expect_failures = [terraform_data.download]
 }
 
+run "skips_tags_with_leading_zeros" {
+  command = plan
+  override_data {
+    target = data.http.tags[0]
+    values = {
+      status_code   = 200
+      response_body = "[{\"ref\":\"refs/tags/v0.4.1\"},{\"ref\":\"refs/tags/v0.4.01\"},{\"ref\":\"refs/tags/v0.4.1.00\"}]"
+    }
+  }
+  assert {
+    condition     = jsonencode(local.stable_tags) == jsonencode(["v0.4.1"])
+    error_message = "got ${jsonencode(local.stable_tags)}"
+  }
+}
+
+run "pinned_version_with_leading_zero_rejected" {
+  command = plan
+  variables {
+    asset_version = "v0.4.01"
+  }
+  expect_failures = [data.http.asset_check[0]]
+}
+
 run "repository_is_part_of_the_path" {
   command = plan
   variables {
@@ -149,4 +172,13 @@ run "no_authorization_header_without_token" {
     condition     = !contains(keys(data.http.tags[0].request_headers), "Authorization")
     error_message = "Authorization header should not be set"
   }
+}
+
+run "fails_when_tags_lookup_is_rejected" {
+  command = plan
+  override_data {
+    target = data.http.tags[0]
+    values = { status_code = 403, response_body = "{}" }
+  }
+  expect_failures = [data.http.tags[0]]
 }

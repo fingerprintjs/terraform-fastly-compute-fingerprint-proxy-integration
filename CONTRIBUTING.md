@@ -5,9 +5,8 @@
 
 For proposing changes, use the standard [pull request approach](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request). It's recommended to discuss fixes or new functionality in the Issues, first.
 
-* The `main` and `rc` branches are locked for the push action.
-* Releases are created from the `main` branch. If you have Fastly Compute Integration set up, it is running code from the `main` branch. Pull requests into the `main` branch are not accepted.
-* The `rc` branch functions as a candidate for the next release. Create your pull requests into this branch. The code in `rc` must always pass the tests.
+* The `main` branch is locked for the push action. Create your pull requests into `main`. The code in `main` must always pass the tests.
+* Add a [changeset](https://github.com/changesets/changesets) to every pull request with a change users will notice (`pnpm exec changeset`).
 
 ### Code style
 
@@ -23,14 +22,11 @@ You are required to follow [conventional commits](https://www.conventionalcommit
 
 ### How to test
 
-We manually test the implementation.
+Run `terraform test` in the repository root and in `modules/download_asset`. The tests use mocks, so they need no Fastly or GitHub access, but they need Terraform 1.7 or later: older versions print "No tests defined" and pass without running anything.
 
 ### How to release a new version
 
-Every PR should target `rc` branch first. Upon merge, if there are relevant changes a new release candidate is created.
-When that happens, an automated PR is created to `main` branch, and E2E tests run against it. If the tests pass, the PR can be merged and the release is created.
-
-The integration is automatically released on every push to the main branch if there are relevant changes. The workflow must be approved by one of the maintainers, first.
+When a pull request with changesets is merged into `main`, the release workflow opens a "Release [changeset]" pull request. Merging it publishes the release. While `.changeset/pre.json` exists, releases are release candidates, for example `3.0.0-rc.1`.
 
 ## How to test without DNS and TLS Setup
 
