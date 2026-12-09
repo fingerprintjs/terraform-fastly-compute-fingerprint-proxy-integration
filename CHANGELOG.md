@@ -1,3 +1,18 @@
+## 2.0.0-rc.1
+
+### Patch Changes
+
+- Fix `terraform import` of the empty Compute service failing with `Attempt to get attribute from null value` in the `integration_domain` output. An empty service has no domain until the first apply. ([2b52b14](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/2b52b142f47d4151a089e9c5df33f2a5b87491f7))
+- Check inputs at plan time and make the error messages clearer:
+
+  - An empty or malformed `service_id` fails the plan. Before, an empty one planned to replace the Secret Store and Config Store.
+  - A value with a scheme or path, like `https://metrics.yourwebsite.com`, in `integration_domain` or `fpjs_backend_url` fails before Fastly rejects it.
+  - The `integration_name` error message mentions underscores.
+  - When GitHub rate-limits the release lookup, the error says to set `github_token`. ([fcb0602](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/fcb0602f6c850c6ea378b8a3f85f5ae323984e50))
+
+- Build the `integration_url` output from the domain of the Fastly service, so resources that use it wait for the service to be created. ([5a5d018](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/5a5d0185f5a0ec11da47b42d05336f0c1c14d548))
+- Fix removing `agent_script_download_path` and `get_result_path`. Terraform deleted the Config Store before the service update that unlinks it, so every apply failed with `404 Record not found`. Now the service is updated first and the store is deleted after, together with its entries. The first apply after the upgrade updates an existing Config Store in place to allow this. Apply that before you remove the paths. ([efab57f](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/efab57f6d9f792757f1042bcaec4b96eec011e11))
+
 ## 2.0.0-rc.0
 
 ### Major Changes
