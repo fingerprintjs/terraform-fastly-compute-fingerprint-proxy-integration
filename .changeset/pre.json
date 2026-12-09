@@ -9,7 +9,11 @@
     "force-destroy-variable",
     "github-token",
     "http-asset-download",
+    "import-empty-service",
+    "input-checks",
+    "integration-url-from-service",
     "outputs",
-    "remove-kv-store-variables"
+    "remove-kv-store-variables",
+    "remove-v3-paths"
   ]
 }
