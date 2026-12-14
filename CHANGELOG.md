@@ -1,3 +1,9 @@
+## 2.0.0-rc.2
+
+### Patch Changes
+
+- Limit `hashicorp/http` to versions 3.4.0 through 3.6.3 while HashiCorp investigates its CI incident ([HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-8-2026/78844)). A later release lifts this limit. Until then, `terraform init` fails if another module in your configuration needs a newer `hashicorp/http`. ([9e68f34](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/9e68f34730392b10c28fbfcfd5c5be6c0462571a))
+
 ## 2.0.0-rc.1
 
 ### Patch Changes
