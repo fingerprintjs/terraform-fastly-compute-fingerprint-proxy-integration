@@ -5,7 +5,7 @@ terraform {
   required_providers {
     http = {
       source  = "hashicorp/http"
-      version = ">= 3.4.0"
+      version = ">= 3.4.0, <= 3.6.3" # Capped until HashiCorp closes HCSEC-2026-64
     }
   }
 }

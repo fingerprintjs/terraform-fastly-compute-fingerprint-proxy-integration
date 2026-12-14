@@ -190,7 +190,8 @@ v2 no longer configures the `fastly` provider itself. This lets you use the modu
 4. Remove `download_asset` from the module block if you set it, with any value. If it was `false`, pass your package with `custom_package = { filename = "PATH_TO_YOUR_PACKAGE" }` instead.
 5. If you set `asset_version`, use `"latest"` or a v0.4.x release tag. Other values are rejected.
 6. If you haven't set `region` yet, set it to the region of your Fingerprint workspace: `us`, `eu`, or `ap`. Without it, the integration keeps the deprecated regional backends and sends JavaScript agent requests without a `region` parameter to the US API, where requests for EU and AP workspaces get rejected.
-7. Run `terraform init -upgrade`, then `terraform plan`.
+7. Set `version = "~> 2.0"` in the module block.
+8. Run `terraform init`, then `terraform plan`. You don't need `-upgrade`: changing `version` is enough, and `-upgrade` would also update every other provider in your configuration.
 
 The plan:
 
