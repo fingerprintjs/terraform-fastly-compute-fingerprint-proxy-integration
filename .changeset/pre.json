@@ -9,7 +9,6 @@
     "force-destroy-variable",
     "github-token",
     "http-asset-download",
-    "http-provider-cap",
     "import-empty-service",
     "input-checks",
     "integration-url-from-service",
