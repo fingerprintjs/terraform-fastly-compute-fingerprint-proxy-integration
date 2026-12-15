@@ -25,12 +25,6 @@
 - Build the `integration_url` output from the domain of the Fastly service, so resources that use it wait for the service to be created. ([5a5d018](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/5a5d0185f5a0ec11da47b42d05336f0c1c14d548))
 - Fix removing `agent_script_download_path` and `get_result_path`. Terraform deleted the Config Store before the service update that unlinks it, so every apply failed with `404 Record not found`. Now the service is updated first and the store is deleted after, together with its entries. The first apply after the upgrade updates an existing Config Store in place to allow this. Apply that before you remove the paths. ([efab57f](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/efab57f6d9f792757f1042bcaec4b96eec011e11))
 
-## 2.0.0-rc.2
-
-### Patch Changes
-
-- Limit `hashicorp/http` to versions 3.4.0 through 3.6.3 while HashiCorp investigates its CI incident ([HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-8-2026/78844)). A later release lifts this limit. Until then, `terraform init` fails if another module in your configuration needs a newer `hashicorp/http`. ([9e68f34](https://github.com/fingerprintjs/terraform-fastly-compute-fingerprint-proxy-integration/commit/9e68f34730392b10c28fbfcfd5c5be6c0462571a))
-
 ## 2.0.0-rc.1
 
 ### Patch Changes
