@@ -2,6 +2,12 @@
 
 ## Working with code
 
+This repository uses [pnpm](https://pnpm.io/) for tooling, such as changesets. The exact pnpm version and its SHA-512 hash are pinned in the `packageManager` field of `package.json`. Use [Corepack](https://github.com/nodejs/corepack) so you always run that version, verified against the hash:
+
+```shell
+corepack enable
+pnpm install
+```
 
 For proposing changes, use the standard [pull request approach](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request). It's recommended to discuss fixes or new functionality in the Issues, first.
 
